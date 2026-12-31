@@ -1,0 +1,18 @@
+{
+  "format": "researchgraph-plugin",
+  "plugin": {
+    "id": "lab-notes",
+    "name": "实验记录",
+    "version": "1.0",
+    "author": "ResearchGraph 示例",
+    "description": "示例插件：加入“实验步骤”“实验结果”两种节点和“下一步”“产出”两种关系。",
+    "nodeTypes": [
+      { "id": "custom:labstep", "label": "实验步骤", "color": "#3a7ca5", "description": "一次实验里的一个操作步骤。" },
+      { "id": "custom:labresult", "label": "实验结果", "color": "#c97b2a", "description": "一次实验得到的结果或观察。", "special": true }
+    ],
+    "relations": [
+      { "id": "custom:labnext", "label": "下一步", "color": "#5b8c5a", "description": "起点步骤完成后做终点步骤。" },
+      { "id": "custom:labyield", "label": "产出", "color": "#a05195", "description": "起点步骤产出了终点结果。" }
+    ]
+  }
+}

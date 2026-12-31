@@ -1,6 +1,6 @@
-# ResearchGraph for Zotero
+# Zotero EvidenceGraph
 
-[中文](README.md) · English · [Download](https://github.com/liuuang/researchgraph-releases/releases/latest)
+[中文](README.md) · English · [Download](https://github.com/liuuang/Zotero_EvidenceGraph/releases/latest)
 
 **Keep your research thinking connected, so you and AI can pick up where you left off.**
 
@@ -52,7 +52,7 @@ Start with a question. Add an idea, then connect the evidence, counterarguments,
 
 ResearchGraph is in development and targets **Zotero 10**.
 
-1. [Download the latest XPI](https://github.com/liuuang/researchgraph-releases/releases/latest).
+1. [Download the latest XPI](https://github.com/liuuang/Zotero_EvidenceGraph/releases/latest).
 2. In Zotero, open **Tools → Plugins**, click the gear, and choose **Install Plugin From File…**.
 3. Restart if prompted, then choose **Tools → Open ResearchGraph**.
 
@@ -64,7 +64,7 @@ Graphs are stored in a separate local database. AI requires a separately configu
 
 ---
 
-This repository provides the public introduction and installable releases. The source repository is currently private. Screenshots and animations use demo data, not real research findings. ResearchGraph is an independent project and is not affiliated with Zotero.
+This repository contains the source code, documentation, and installable releases. Screenshots and animations use demo data, not real research findings. ResearchGraph is an independent project and is not affiliated with Zotero.
 
 Node edges are controlled in Settings → Appearance → Nodes → Node edge style. Colored edges are the default. [Monochrome example](assets/share/mono-pdf-00.png).
 

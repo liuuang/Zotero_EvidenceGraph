@@ -1,0 +1,15 @@
+node_modules/
+.scaffold/
+.env
+*.xpi
+*.log
+*.tsbuildinfo
+/output/
+/tmp/
+/build/
+/dist/
+/test/screenshots/
+/test/zotero/screenshots/
+
+/zotero-dev/
+/local-backups/

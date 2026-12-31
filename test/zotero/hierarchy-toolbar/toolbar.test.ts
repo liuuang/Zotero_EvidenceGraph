@@ -1,0 +1,50 @@
+import {assert} from "chai";
+import {Z,waitFor} from "../_helpers";
+import {seedGraph,openWorkbench,closeWorkbench,frameDoc,click,byTestId,selectWorkbenchTab} from "../p1/_ui";
+import {DEFAULT_SETTINGS} from "../../../src/domain/settings";
+describe("hierarchy edge toolbar",function(){
+ this.timeout(90000);
+ it("toggles the selected relation, persists, and replaces the settings module",async()=>{
+  const key="extensions.zotero.researchgraph.ui.settings",id=`hierarchy-toolbar-${Date.now()}`,hq=`${id}-q`,hi=`${id}-i`;
+  await seedGraph(id,[{id:hq,type:"Question",title:"Question",x:0,y:0},{id:hi,type:"Idea",title:"Idea",x:280,y:0}],[{source:hi,target:hq,type:"supports"}]);
+  const settings=JSON.parse(JSON.stringify(DEFAULT_SETTINGS));settings.hierarchyRelation="supports";settings.canvas.hiddenRelations=["supports"];settings.canvas.hideSelectedRelations=true;settings.canvas.hiddenNodeTypes=["Idea"];settings.canvas.hideSelectedNodes=false;settings.enabledFeatures={...settings.enabledFeatures,structure:false};
+  Z().Prefs.set(key,JSON.stringify(settings),true);
+  await openWorkbench();selectWorkbenchTab();Z().ResearchGraph.hooks.dispatch({type:"focusNode",projectId:id,nodeId:hq});
+  const toggle=await waitFor(()=>byTestId("canvas-hierarchy-toggle"));
+  assert.equal(byTestId("quick-connect-toggle").nextElementSibling.dataset.testid,"canvas-snap-toggle");
+  assert.equal(byTestId("canvas-snap-toggle").nextElementSibling.dataset.testid,"view-mode-edit");
+  assert.equal(toggle.getAttribute("aria-pressed"),"true");assert.include(toggle.title,"显示选定的关系");
+  assert.lengthOf(frameDoc().querySelectorAll(".react-flow__edge"),0);
+  await click("canvas-hierarchy-toggle");await waitFor(()=>frameDoc().querySelectorAll(".react-flow__edge").length===1);
+  assert.equal(byTestId("canvas-hierarchy-toggle").getAttribute("aria-pressed"),"false");assert.include(byTestId("canvas-hierarchy-toggle").title,"隐藏选定的关系");
+  await waitFor(()=>JSON.parse(Z().Prefs.get(key,true)).canvas.hideSelectedRelations===false);
+  await closeWorkbench();await openWorkbench();selectWorkbenchTab();Z().ResearchGraph.hooks.dispatch({type:"focusNode",projectId:id,nodeId:hq});
+  await waitFor(()=>byTestId("canvas-hierarchy-toggle")?.getAttribute("aria-pressed")==="false");
+  await click("canvas-hierarchy-toggle");await waitFor(()=>frameDoc().querySelectorAll(".react-flow__edge").length===0);
+  await click("canvas-relations-menu");
+  assert.isOk(byTestId("canvas-hide-supports"));
+  await click("canvas-hide-supports");await waitFor(()=>frameDoc().querySelectorAll(".react-flow__edge").length===1);
+  await click("canvas-hide-supports");await waitFor(()=>frameDoc().querySelectorAll(".react-flow__edge").length===0);
+  await click("canvas-relations-menu");
+  for (const mode of ["flat", "space"]) {
+    await click(`view-mode-${mode}`);
+    await waitFor(() => byTestId("layer-overview-svg"));
+    const edges = () => frameDoc().querySelectorAll("[data-overview-edge]");
+    const idea = () => frameDoc().querySelector(`[data-testid^="overview-node-"][data-testid$="-${hi}"]`);
+    const toggleNodes = () => byTestId("canvas-nodes-filter").querySelector("button").click();
+    assert.lengthOf(edges(), 0, `${mode} keeps the relation filter`);
+    assert.isOk(idea());
+    await click("canvas-hierarchy-toggle");
+    await waitFor(() => edges().length === 1);
+    toggleNodes();
+    await waitFor(() => !idea() && edges().length === 0);
+    toggleNodes();
+    await waitFor(() => idea() && edges().length === 1);
+    await click("canvas-hierarchy-toggle");
+    await waitFor(() => edges().length === 0);
+  }
+  await click("open-settings");await click("settings-tab-usage");await click("settings-select-plugin-structure");
+  assert.isNull(byTestId("hierarchy-relation"));assert.isNull(byTestId("canvas-hierarchy-edges"));
+  await closeWorkbench();
+ });
+});

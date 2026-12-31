@@ -1,0 +1,43 @@
+name: Release Zotero EvidenceGraph
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Verify tag matches version
+        run: test "${GITHUB_REF_NAME}" = "v$(node -p "require('./package.json').version")"
+      - run: npm test
+      - run: npm run check:i18n
+      - run: npm run build
+
+      - name: Publish release
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --verify-tag --latest --generate-notes \
+            --title "Zotero EvidenceGraph ${GITHUB_REF_NAME}" \
+            .scaffold/build/research-graph-for-zotero.xpi
+
+      - name: Publish update manifest
+        run: |
+          if ! gh release view release >/dev/null 2>&1; then
+            gh release create release --target "${GITHUB_SHA}" \
+              --title "Zotero Update Manifest" --prerelease \
+              --notes "This release hosts update.json for Zotero automatic updates."
+          fi
+          gh release upload release .scaffold/build/update.json --clobber

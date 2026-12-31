@@ -1,0 +1,26 @@
+import {assert} from "chai";
+import {Z,waitFor} from "../_helpers";
+import {app,seedGraph,openWorkbench,closeWorkbench,frameDoc,frameWindow,click,byTestId,contextMenuOn,menuSelect} from "../p1/_ui";
+describe("directory multi selection",function(){this.timeout(90000);
+it("keeps Ctrl+A selection for batch type changes and deletion",async()=>{
+ const id="directory-batch";await seedGraph(id,[{id:"da",type:"Question",title:"A",x:0,y:0},{id:"db",type:"Idea",title:"B",x:200,y:0}],[]);
+ await openWorkbench();Z().ResearchGraph.hooks.dispatch({type:"focusNode",projectId:id,nodeId:"da"});
+ await waitFor(()=>byTestId("directory-node-da"));
+ const selectAll=async()=>{const el=byTestId("directory-node-da");el.focus();await Z().Promise.delay(100);el.dispatchEvent(new (frameWindow().KeyboardEvent)("keydown",{key:"a",ctrlKey:true,bubbles:true,cancelable:true}));await waitFor(()=>byTestId('directory-node-da').classList.contains('is-active') && byTestId('directory-node-db').classList.contains('is-active'),{label:'both directory nodes selected'});};
+ await selectAll();
+ const selectedCanvasIds=()=>Array.from(frameDoc().querySelectorAll('.react-flow__node.selected')).map((el:any)=>el.dataset.id).sort();
+ await waitFor(()=>selectedCanvasIds().length===2,{label:"directory selection reaches canvas"});
+ assert.deepEqual(selectedCanvasIds(),["da","db"]);
+ await contextMenuOn(frameDoc().querySelector('.react-flow__node[data-id="da"]'));
+ assert.deepEqual(selectedCanvasIds(),["da","db"],"canvas context menu keeps the group");
+ assert.include(byTestId("ctx-delete-selected").textContent,"2");
+ frameDoc().body.dispatchEvent(new (frameWindow().KeyboardEvent)("keydown",{key:"Escape",bubbles:true}));
+ await waitFor(()=>!byTestId("context-menu"));
+ await selectAll();await contextMenuOn(byTestId("directory-node-da"));
+ await waitFor(()=>byTestId("ctx-delete-selected"));assert.include(byTestId("ctx-delete-selected").textContent,"2");
+ await menuSelect("change-type","change-type-Idea");
+ await waitFor(async()=> (await app().repository.getGraph(id)).nodes.every(n=>n.type==="Idea"),{label:"batch type changed"});
+ await selectAll();await contextMenuOn(byTestId("directory-node-da"));await click("ctx-delete-selected");
+ await waitFor(async()=> (await app().repository.getGraph(id)).nodes.length===0,{label:"both deleted"});
+ await closeWorkbench();
+});});
