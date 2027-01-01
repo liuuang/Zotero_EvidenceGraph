@@ -2,6 +2,7 @@ import { config, version } from "../../package.json";
 import {
   compareVersions,
   normalizeVersion,
+  UPDATE_ASSET_NAME,
   UPDATE_MANIFEST_URL,
   UPDATE_REPOSITORY,
 } from "../domain/updates";
@@ -90,14 +91,13 @@ export class PluginUpdateService {
       const entry = row as { version?: unknown; update_link?: unknown } | null;
       const latestVersion = normalizeVersion(entry?.version);
       if (!latestVersion) throw new ValidationError("error-update-invalid");
-      const assetName = "research-graph-for-zotero.xpi";
-      const expectedUrl = `https://github.com/${UPDATE_REPOSITORY}/releases/download/v${latestVersion}/${assetName}`;
+      const expectedUrl = `https://github.com/${UPDATE_REPOSITORY}/releases/download/v${latestVersion}/${UPDATE_ASSET_NAME}`;
       if (entry?.update_link != null && entry.update_link !== expectedUrl) {
         throw new ValidationError("error-update-invalid");
       }
       return {
         latestVersion,
-        asset: entry?.update_link ? { name: assetName, url: expectedUrl } : null,
+        asset: entry?.update_link ? { name: UPDATE_ASSET_NAME, url: expectedUrl } : null,
       };
     });
     releases.sort((a, b) => compareVersions(b.latestVersion, a.latestVersion));

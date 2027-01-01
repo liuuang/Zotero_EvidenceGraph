@@ -91,5 +91,48 @@ def main(font_path: str | None) -> None:
     del font
 
 
+def make_english() -> None:
+    title = "EvidenceGraph Design Guide"
+    quote = "Arrange the main argument in a single path and place evidence and sources alongside it."
+    sections = [
+        ("Why use an evidence graph?", [
+            "Zotero organizes references, PDFs, annotations, and notes by item. A research argument often draws on several papers.",
+            "EvidenceGraph connects questions, ideas, and actions to the evidence behind them."
+        ]),
+        ("Build your first graph", [
+            quote,
+            "Create a question, link an idea, and add an action. Link a Zotero reference and select a passage in its PDF to create evidence."
+        ]),
+        ("Check where a claim comes from", [
+            "An evidence record keeps the quoted text and page number so you can return to the source.",
+            "Use the graph to organize your reasoning and revisit the original paper when you need more context."
+        ]),
+    ]
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=595, height=842)
+        page.insert_text((64, 86), title, fontsize=22, fontname="hebo")
+        page.insert_text((64, 112), "Tutorial example", fontsize=11, color=(0.35, 0.35, 0.35))
+        y = 152
+        for heading, paragraphs in sections:
+            page.insert_text((64, y), heading, fontsize=14, fontname="hebo")
+            y += 14
+            for paragraph in paragraphs:
+                height = 45
+                remaining = page.insert_textbox((64, y, 531, y + height), paragraph, fontsize=11)
+                if remaining < 0:
+                    raise ValueError(f"Tutorial paragraph does not fit: {paragraph}")
+                y += height - remaining + 12
+            y += 16
+        doc.set_metadata({"title": title, "author": "Zotero EvidenceGraph", "subject": "Tutorial"})
+        target = OUT.with_name("researchgraph-guide-en-US.pdf")
+        doc.save(target, garbage=4, deflate=True)
+    with pymupdf.open(target) as doc:
+        if quote not in " ".join(doc[0].get_text().split()):
+            raise ValueError("Tutorial evidence quote is missing from the PDF")
+
+
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else None)
+    if "--en-US" in sys.argv:
+        make_english()
+    else:
+        main(sys.argv[1] if len(sys.argv) > 1 else None)

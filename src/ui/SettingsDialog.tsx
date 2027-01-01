@@ -94,6 +94,7 @@ import {
   type CustomRelationDef,
 } from "../domain/relationTypes";
 import { t } from "./l10n";
+import { editionLocale } from "../domain/language";
 import {
   Hint,
   defaultRelationDescription,
@@ -1995,18 +1996,20 @@ function InterfaceSettings(): ReactNode {
       title={t("settings-group-interface")}
       testId="settings-interface-group"
     >
-      <SettingOption id="interface-language">
-        <label className="rg-field">
-          {t("settings-language")}
-          <Select data-testid="interface-language" value={settings.language}
-            onChange={event => update({ ...settings, language: event.target.value as WorkbenchSettings["language"] })}>
-            <option value="auto">{t("settings-language-auto")}</option>
-            <option value="zh-CN">简体中文</option>
-            <option value="en-US">English</option>
-          </Select>
-        </label>
-        <p className="rg-muted">{t("settings-language-note")}</p>
-      </SettingOption>
+      {!editionLocale && (
+        <SettingOption id="interface-language">
+          <label className="rg-field">
+            {t("settings-language")}
+            <Select data-testid="interface-language" value={settings.language}
+              onChange={event => update({ ...settings, language: event.target.value as WorkbenchSettings["language"] })}>
+              <option value="auto">{t("settings-language-auto")}</option>
+              <option value="zh-CN">简体中文</option>
+              <option value="en-US">English</option>
+            </Select>
+          </label>
+          <p className="rg-muted">{t("settings-language-note")}</p>
+        </SettingOption>
+      )}
       <SettingOption id="dev-show-ids">
         <Checkbox
           label={t("settings-dev-show-ids")}

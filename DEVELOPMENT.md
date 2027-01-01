@@ -146,8 +146,8 @@ Never write ResearchGraph data into `zotero.sqlite`.
 - Run the relevant Zotero integration tests.
 - Build the XPI and install it once in an isolated profile.
 - Bump `package.json`, commit the changes, and push a matching `v<version>` tag (for example `v0.0.3`).
-- The `Release Zotero EvidenceGraph` workflow publishes the XPI and generated `update.json` to this repository.
-- Zotero automatic updates and the plugin maintenance update button read the manifest from this repository.
+- The `Release Zotero EvidenceGraph` workflow builds both language editions and publishes their XPI files and update manifests to this repository.
+- Zotero and the plugin maintenance panel use the installed edition’s update manifest. The original `update.json` and unsuffixed XPI filename keep upgrades from pre-edition versions working.
 - Check the README screenshots for personal data.
 - Check `LICENSE`, `COMMERCIAL_LICENSE.md` and `THIRD_PARTY_NOTICES.md`.
 - Commit only the intended files; never commit `.env`.

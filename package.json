@@ -1,6 +1,6 @@
 {
   "name": "zotero-evidencegraph",
-  "version": "0.0.49",
+  "version": "0.0.50",
   "private": true,
   "type": "module",
   "description": "AI 驱动的科研思维与证据图谱 Zotero 插件",
@@ -21,6 +21,7 @@
   "scripts": {
     "start": "zotero-plugin serve",
     "build": "zotero-plugin build && npm run typecheck",
+    "build:editions": "node scripts/build-editions.mjs",
     "typecheck": "tsc --noEmit && tsc -p src/ui",
     "check:i18n": "node scripts/check-i18n.mjs",
     "test": "vitest run",

@@ -1,7 +1,11 @@
+import { editionLocale } from "./language";
+
 /** 公开 Release 中的 Zotero 更新清单是版本信息来源，不使用 GitHub API。 */
 export const UPDATE_REPOSITORY = "liuuang/Zotero_EvidenceGraph";
+const editionSuffix = editionLocale ? `-${editionLocale}` : "";
+export const UPDATE_ASSET_NAME = `research-graph-for-zotero${editionSuffix}.xpi`;
 export const UPDATE_MANIFEST_URL =
-  `https://github.com/${UPDATE_REPOSITORY}/releases/download/release/update.json`;
+  `https://github.com/${UPDATE_REPOSITORY}/releases/download/release/update${editionSuffix}.json`;
 
 export interface ReleaseAsset {
   name: string;

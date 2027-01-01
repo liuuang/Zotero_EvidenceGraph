@@ -24,20 +24,28 @@ jobs:
         run: test "${GITHUB_REF_NAME}" = "v$(node -p "require('./package.json').version")"
       - run: npm test
       - run: npm run check:i18n
-      - run: npm run build
+      - run: npm run build:editions
 
       - name: Publish release
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
-            --verify-tag --latest --generate-notes \
-            --title "Zotero EvidenceGraph ${GITHUB_REF_NAME}" \
-            .scaffold/build/research-graph-for-zotero.xpi
+          cat > /tmp/zotero-editions.md <<EOF
+          - [English edition](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/research-graph-for-zotero-en-US.xpi)
+          - [简体中文版](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/research-graph-for-zotero-zh-CN.xpi)
 
-      - name: Publish update manifest
+          Updates stay in your installed edition. Users upgrading from a pre-edition version receive Simplified Chinese. The unsuffixed XPI is a compatibility copy of the Chinese edition for older updaters.
+          EOF
+          gh release create "${GITHUB_REF_NAME}" \
+            --verify-tag --latest --notes-file /tmp/zotero-editions.md \
+            --title "Zotero EvidenceGraph ${GITHUB_REF_NAME}" \
+            .scaffold/editions/research-graph-for-zotero-en-US.xpi \
+            .scaffold/editions/research-graph-for-zotero-zh-CN.xpi \
+            .scaffold/editions/research-graph-for-zotero.xpi
+
+      - name: Publish update manifests
         run: |
           if ! gh release view release >/dev/null 2>&1; then
             gh release create release --target "${GITHUB_SHA}" \
-              --title "Zotero Update Manifest" --prerelease \
-              --notes "This release hosts update.json for Zotero automatic updates."
+              --title "Zotero Update Manifests" --prerelease \
+              --notes "This release hosts update manifests for Zotero automatic updates."
           fi
-          gh release upload release .scaffold/build/update.json --clobber
+          gh release upload release .scaffold/editions/update*.json --clobber

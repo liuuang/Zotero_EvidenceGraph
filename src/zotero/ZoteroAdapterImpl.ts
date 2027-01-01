@@ -1,3 +1,4 @@
+import { editionLocale } from "../domain/language";
 import { annotationSortIndex } from "../domain/annotationSort";
 import type { LibraryKey, PaperKey, PaperSnapshot } from "../domain/model";
 import type {
@@ -152,7 +153,8 @@ export class ZoteroAdapterImpl implements ZoteroAdapter {
   async ensureExamplePaper(
     title: string,
   ): Promise<PaperKey & { title: string; attachmentKey: string }> {
-    const pref = "extensions.zotero.researchgraph.examplePaper";
+    const english = editionLocale === "en-US";
+    const pref = english ? "extensions.zotero.researchgraph.examplePaper.en-US" : "extensions.zotero.researchgraph.examplePaper";
     const stored = Z().Prefs.get(pref, true);
     let item = typeof stored === "string" ? await getItem("u", stored) : null;
     if (item?.deleted) item = null;
@@ -180,9 +182,8 @@ export class ZoteroAdapterImpl implements ZoteroAdapter {
       Z().Prefs.set(pref, item.key, true);
     }
     const temp = PathUtils.join(PathUtils.tempDir, `researchgraph-guide-${item.key}.pdf`);
-    const response = await fetch(
-      "chrome://researchgraph/content/example/researchgraph-guide.pdf",
-    );
+    const filename = english ? "researchgraph-guide-en-US.pdf" : "researchgraph-guide.pdf";
+    const response = await fetch(`chrome://researchgraph/content/example/${filename}`);
     if (!response.ok) throw new Error("Bundled tutorial PDF unavailable");
     await (globalThis as any).IOUtils.write(
       temp,
