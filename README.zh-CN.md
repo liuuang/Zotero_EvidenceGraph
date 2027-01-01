@@ -1,6 +1,6 @@
 # Zotero EvidenceGraph
 
-[English](README.md) · [中文版](https://github.com/liuuang/Zotero_EvidenceGraph/releases/latest/download/research-graph-for-zotero-zh-CN.xpi) · [英文版](https://github.com/liuuang/Zotero_EvidenceGraph/releases/latest/download/research-graph-for-zotero-en-US.xpi)
+[English](README.md) · **简体中文**
 
 [图文指南](docs/public/README.md) · [English guide](docs/public/README.en.md)
 
@@ -159,6 +159,8 @@ ResearchGraph 作为 Zotero 标签页打开。主界面分为三栏：
 | 打开设置 | `Ctrl + ,` |
 
 ## 安装与运行
+
+[中文版](https://github.com/liuuang/Zotero_EvidenceGraph/releases/latest/download/research-graph-for-zotero-zh-CN.xpi) · [英文版](https://github.com/liuuang/Zotero_EvidenceGraph/releases/latest/download/research-graph-for-zotero-en-US.xpi)
 
 ### 使用发布包
 

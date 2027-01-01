@@ -1,6 +1,6 @@
 # Zotero EvidenceGraph
 
-[Simplified Chinese README](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md)
 
 Connect research questions, ideas, actions, and supporting evidence in a graph inside Zotero. EvidenceGraph keeps the source of a claim visible so you can revisit it later.
 
